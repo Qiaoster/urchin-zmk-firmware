@@ -9,12 +9,22 @@
 
 // Layer definitions
 #define DEFAULT 0
-#define NUM     1
-#define SYM     2
-#define FUNC    3
-#define ARROW   4
+#define CDH     1   // hardware Colemak-DH, for hosts set to QWERTY
+#define NUM     2
+#define SYM     3
+#define FUNC    4
+#define ARROW   5
+#define CDH_SYM 6   // auto-enabled when CDH + SYM are both active
 
 / {
+    conditional_layers {
+        compatible = "zmk,conditional-layers";
+        cdh_sym {
+            if-layers = <CDH SYM>;
+            then-layer = <CDH_SYM>;
+        };
+    };
+
 	behaviors {
 		ht: hold_tap {
             label = "hold_tap";
@@ -51,6 +61,18 @@
                 >;
         };
 
+        // Emits what the laptop's software colemak_dh_ortho would produce, for QWERTY hosts.
+        // Toggle with &tog CDH on the arrow layer. Do not enable on a host already set to CDH.
+        cdh_layer {
+            display-name = "CDH";
+            bindings = <
+                &ht RWIN Q &kp       W &kp       F &kp     P &kp B       &kp J &kp     L &kp       U &kp       Y &ht CAPSLOCK  ESC
+                &ht LALT A &ht LCTRL R &ht LSHFT S &lt SYM T &kp G       &kp M &lt NUM N &ht RSHFT E &ht RCTRL I &ht        LALT O
+                &lt FUNC Z &kp       X &kp       C &kp     D &kp V       &kp K &kp     H &kp   COMMA &kp     DOT &lt    ARROW FSLH
+                &lt ARROW TAB &kp SPACE       &kp BSPC &ht RWIN ENTER
+                >;
+        };
+
         num_layer {
             bindings = <
                 &trans &kp N7 &kp N8 &kp N9 &trans      &trans &trans &trans &trans &trans
@@ -80,10 +102,20 @@
 
         arrow_layer {
             bindings = <
-                &trans &trans &trans &trans &bt BT_SEL 0      &bt BT_SEL 3 &kp PG_UP    &kp   UP &kp PG_DN    &trans
+                &trans &trans &trans &trans &bt BT_SEL 0      &bt BT_SEL 3 &kp PG_UP    &kp   UP &kp PG_DN    &tog CDH
                 &trans &trans &trans &trans &bt BT_SEL 1      &bt BT_SEL 2 &kp  LEFT    &kp DOWN &kp RIGHT    &trans
                 &trans &trans &trans &trans &trans            &kp DEL      &kp C_VOLUME_DOWN &kp C_MUTE &kp C_VOLUME_UP &trans
                                      &trans &trans            &kp K_PP       &trans
+                >;
+        };
+
+        // SYM layer sends P, which software CDH turns into ';'. On QWERTY hosts send SEMI directly.
+        cdh_sym_layer {
+            bindings = <
+                &trans &trans &trans &trans &trans      &trans &trans &trans &trans   &trans
+                &trans &trans &trans &trans &trans      &trans &trans &trans &kp SEMI &trans
+                &trans &trans &trans &trans &trans      &trans &trans &trans &trans   &trans
+                                     &trans &trans      &trans &trans
                 >;
         };
     };
